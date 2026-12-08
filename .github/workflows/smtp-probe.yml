@@ -1,0 +1,20 @@
+name: smtp-probe
+on:
+  push:
+    paths: [".github/workflows/smtp-probe.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for h in portal.deers.co.kr deers.co.kr spam.deers.co.kr 211.58.43.194 211.58.43.205 211.58.43.206 211.58.43.201; do
+            for p in 25 465 587; do
+              if timeout 6 bash -c "</dev/tcp/$h/$p" 2>/dev/null; then echo "OPEN $h:$p"; else echo "closed $h:$p"; fi
+            done
+          done
+      - run: |
+          for h in portal.deers.co.kr 211.58.43.194 211.58.43.205 211.58.43.206; do
+            echo "== $h:587"; timeout 10 openssl s_client -starttls smtp -connect $h:587 -brief </dev/null 2>&1 | head -5 || true
+            echo "== $h:465"; timeout 10 openssl s_client -connect $h:465 -brief </dev/null 2>&1 | head -5 || true
+            echo "== $h:25 banner"; timeout 8 bash -c "exec 3<>/dev/tcp/$h/25; head -1 <&3" 2>&1 || true
+          done
