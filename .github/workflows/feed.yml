@@ -2,7 +2,7 @@ name: Build ChatGPT feed
 
 on:
   schedule:
-    - cron: "0 1,7,13,19 * * *"   # KST 10:00, 16:00, 22:00, 04:00
+    - cron: "17 */2 * * *"   # 2시간마다 :17 실행 (KST 01/03/05/.../23시 17분, 하루 12회)
   workflow_dispatch:
   push:
     branches: [main]
